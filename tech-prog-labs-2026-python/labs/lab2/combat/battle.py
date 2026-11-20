@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from labs.lab2.combat.battle_event import BattleEvent
-from labs.lab2.combat.battle_report import BattleReport
-from labs.lab2.combat.combatant import Combatant
-from labs.lab2.combat.event_type import EventType
-from labs.lab2.combat.outcome import Outcome
-from labs.lab2.combat.participant import Participant
-from labs.lab2.combat.side import Side
+from .battle_event import BattleEvent
+from .battle_report import BattleReport
+from .combatant import Combatant
+from .event_type import EventType
+from .outcome import Outcome
+from .participant import Participant
+from .side import Side
 
 
 # бой идет по раундам: сначала бьет герой, потом враг, пока кто-то не погибнет
@@ -32,7 +32,7 @@ class Battle:
 
     def _strike(self, attacker: Combatant, source: Side, defender: Combatant, target: Side) -> None:
         hit = attacker.roll_damage()
-        dealt = defender.receive_hit(hit.damage)
+        dealt = defender.receive_hit(hit.damage).amount
         event_type = EventType.CRITICAL_HIT if hit.critical else EventType.HIT
         self._emit(BattleEvent(self._round, event_type, source, target, dealt, defender.health))
 

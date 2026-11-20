@@ -1,15 +1,21 @@
-from labs.lab2.combat.hit import Hit
-from labs.lab2.core.dice import Dice
-from labs.lab2.enemy.enemy import Enemy
+from ..defense.damage import Damage
+from ..combat.hit import Hit
+from ..core.dice import Dice
+from .enemy import Enemy
 
 
 # общая логика для врагов: здоровье, урон в диапазоне, награда
 class AbstractEnemy(Enemy):
 
     def __init__(
-        self, code: str, name: str, max_health: int,
-        min_damage: int, max_damage: int,
-        experience_reward: int, gold_reward: int,
+        self,
+        code: str,
+        name: str,
+        max_health: int,
+        min_damage: int,
+        max_damage: int,
+        experience_reward: int,
+        gold_reward: int,
     ) -> None:
         self._code = code
         self._name = name
@@ -23,10 +29,10 @@ class AbstractEnemy(Enemy):
     def roll_damage(self) -> Hit:
         return Hit(Dice().roll(self._min_damage, self._max_damage), False)
 
-    def receive_hit(self, damage: int) -> int:
+    def receive_hit(self, damage: int) -> Damage:
         dealt = max(1, self._reduce_damage(damage))
         self._health = max(0, self._health - dealt)
-        return dealt
+        return Damage(dealt)
 
     # наследники могут уменьшать входящий урон
     def _reduce_damage(self, damage: int) -> int:

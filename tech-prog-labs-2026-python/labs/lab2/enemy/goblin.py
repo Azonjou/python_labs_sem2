@@ -1,4 +1,4 @@
-from labs.lab2.abstract_enemy import AbstractEnemy
+from labs.lab2.enemy.abstract_enemy import AbstractEnemy
 
 
 # гоблин - самый простой враг, без особенностей

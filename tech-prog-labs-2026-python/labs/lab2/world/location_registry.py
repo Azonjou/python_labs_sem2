@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Iterable
 
 from labs.lab2.core.unknown_code_error import UnknownCodeError
-from labs.lab2.location import Location
+from labs.lab2.world.location import Location
 
 
 # все локации игры

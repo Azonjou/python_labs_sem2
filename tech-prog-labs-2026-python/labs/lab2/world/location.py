@@ -1,16 +1,19 @@
 from __future__ import annotations
 
+from ..enemy.armored_enemy import ArmoredEnemy
+from ..enemy.legendary_enemy import LegendaryEnemy
+from ..enemy.windfury_enemy import WindfuryEnemy
 from abc import ABC, abstractmethod
 
-from labs.lab2.combat.battle import Battle
-from labs.lab2.combat.outcome import Outcome
-from labs.lab2.core.dice import Dice
-from labs.lab2.enemy.enemy import Enemy
-from labs.lab2.hero.hero import Hero
-from labs.lab2.item.item import Item
-from labs.lab2.item.item_catalog import ItemCatalog
-from labs.lab2.world.expedition_report import ExpeditionReport
-from labs.lab2.world.rewards import Rewards
+from ..combat.battle import Battle
+from ..combat.outcome import Outcome
+from ..core.dice import Dice
+from ..enemy.enemy import Enemy
+from ..hero.hero import Hero
+from ..item.item import Item
+from ..item.item_catalog import ItemCatalog
+from .expedition_report import ExpeditionReport
+from .rewards import Rewards
 
 LOOT_CHANCE = 0.6
 ENCHANT_CHANCE = 0.3
@@ -41,8 +44,10 @@ class Location(ABC):
             seed = dice.next_seed()
         dice.reseed(seed)
 
-        hero.restore_health()
+        hero.rest()
         enemy = self._create_enemy()
+        if dice.chance(0.2):
+            enemy = self._make_elite(enemy, dice)
         battle = Battle(hero, enemy).run()
 
         if battle.outcome == Outcome.VICTORY:
@@ -92,3 +97,15 @@ class Location(ABC):
     @property
     def recommended_level(self) -> int:
         return self._recommended_level
+
+    def _make_elite(self, enemy: Enemy, dice: Dice) -> Enemy:
+        both = dice.chance(0.25)
+        if dice.chance(0.5):
+            enemy = LegendaryEnemy(enemy)
+            if both:
+                enemy = WindfuryEnemy(enemy)
+        else:
+            enemy = WindfuryEnemy(enemy)
+            if both:
+                enemy = LegendaryEnemy(enemy)
+        return ArmoredEnemy(enemy) if dice.chance(0.3) else enemy
