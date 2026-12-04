@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Артур",
+    "heroClass": "warrior",
+    "level": 1,
+    "experience": 60,
+    "gold": 78,
+    "weapon": {
+      "code": "training-sword",
+      "enchantments": []
+    },
+    "armor": {
+      "code": "chainmail",
+      "enchantments": []
+    },
+    "inventory": [],
+    "achievements": [
+      "first-blood"
+    ]
+  }
+]
