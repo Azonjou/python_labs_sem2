@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from ..combat.combatant import Combatant
 from ..combat.hit import Hit
-from ..defense.damage import Damage
+from ..core.game_errors import InsufficientGoldError
 from ..item.armor import Armor
 from ..item.item import Item
 from ..item.weapon import Weapon
 from ..kit.starter_kit_factory import StarterKitFactory
-from ..progress.achievement import Achievement
 from .hero_class import HeroClass
+from ..defense.damage import Damage
+from ..progress.achievement import Achievement
 
 MAX_NAME_LENGTH = 20
 STARTING_GOLD = 50
@@ -22,13 +23,13 @@ class Hero(Combatant):
     # героя создают только через строителя: Hero.Builder()...build(),
     # поэтому конструктор принимает в себя билдера, из которого и берет значения полей
     def __init__(self, builder: Hero.Builder) -> None:
-        self._name: str = builder.name  # type: ignore[assignment]
-        self._hero_class: HeroClass = builder.hero_class  # type: ignore[assignment]
+        self._name: str = builder.name
+        self._hero_class: HeroClass = builder.hero_class
         self._level = builder.level
         self._experience = builder.experience
         self._gold = builder.gold
-        self._weapon: Weapon = builder.weapon  # type: ignore[assignment]
-        self._armor: Armor = builder.armor  # type: ignore[assignment]
+        self._weapon: Weapon = builder.weapon
+        self._armor: Armor = builder.armor
         self._inventory = list(builder.inventory)
         self._achievements = list(dict.fromkeys(builder.achievements))
         self.rest()
@@ -104,13 +105,18 @@ class Hero(Combatant):
                 raise ValueError("Уровень героя не может быть меньше 1")
             if self.gold < 0:
                 raise ValueError("Золота не может быть меньше нуля")
+
             if self.experience < 0:
                 raise ValueError("Опыт не может быть отрицательным")
             return Hero(self)
 
     def roll_damage(self) -> Hit:
         hit = self._weapon.roll_damage()
-        return Hit(hit.damage + (self._level - 1) * DAMAGE_PER_LEVEL, hit.critical)
+        return Hit(hit.damage + self.level_damage_bonus, hit.critical)
+
+    @property
+    def level_damage_bonus(self) -> int:
+        return (self._level - 1) * DAMAGE_PER_LEVEL
 
     def receive_hit(self, amount: int) -> Damage:
         damage = Damage(amount)
@@ -144,7 +150,7 @@ class Hero(Combatant):
 
     def spend_gold(self, amount: int) -> None:
         if amount > self._gold:
-            raise ValueError(f"Не хватает золота: нужно {amount}, есть {self._gold}")
+            raise InsufficientGoldError(amount, self._gold)
 
         self._gold -= amount
 

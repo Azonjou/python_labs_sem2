@@ -2,6 +2,7 @@ from pathlib import Path
 
 from ..camp.merchant import Merchant
 from ..combat.outcome import Outcome
+from ..core.game_errors import HeroAlreadyExistsError, HeroNotFoundError
 from ..core.unknown_code_error import UnknownCodeError
 from ..event.game_event import GameEvent
 from ..event.game_event_publisher import GameEventPublisher
@@ -90,12 +91,12 @@ class GameFacade:
     def get_hero(self, name: str) -> Hero:
         hero = self._heroes.find_by_name(name)
         if hero is None:
-            raise ValueError("Героя с именем " + name + " нет")
+            raise HeroNotFoundError(name)
         return hero
 
     def create_hero(self, name: str, code: str) -> Hero:
         if self._heroes.find_by_name(name) is not None:
-            raise ValueError("Герой с именем " + name + " уже есть")
+            raise HeroAlreadyExistsError(name)
         hero_class = HeroClass.by_code(code)
         hero = (
             Hero.Builder()
